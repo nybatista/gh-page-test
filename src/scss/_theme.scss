@@ -1,0 +1,118 @@
+// This app's own colors. Change a color here and nowhere else.
+//
+// Material Design gives every color a role (primary, on-primary, surface, ...) and
+// every style in the app reads a role, as var(--md-sys-color-<role>). The roles get
+// their values in 00-spynejs-design-system/tokens/_material.scss, from Google's own
+// tokens: Material's baseline scheme. What is set in this file takes their place.
+// With nothing set, this file writes nothing and the app is Material's baseline.
+//
+// In an app made by the SpyneJS generator the roles start as the scheme the
+// generator wrote, in 03-components/generated/_theme-material.scss. That file is
+// not edited: app.scss loads this file after it, so what is set here is drawn.
+//
+// Files that look like the place and are not: tokens/_colors.scss and
+// 02-variables/_palette.scss. Nothing drawn on this template reads them.
+
+@use 'sass:color';
+@use 'sass:list';
+@use 'sass:map';
+
+// 1. The primary color: buttons, links, the selected tab, the focus ring.
+//
+//    $primary: #1f5fa8;
+//
+// One color sets the ten roles Material makes from the primary color, for the light
+// scheme and for the dark one. The color gives the hue and its strength; each role
+// takes the lightness Material gives it (primary is tone 40 on light and tone 80
+// on dark), so words on it stay readable in both. `null` leaves the roles as they
+// are.
+$primary: null;
+
+// 2. Any role by its name, for one scheme. What is written here is used as it is,
+//    and comes after what $primary makes.
+//
+//    $light: ('primary': #1f5fa8, 'surface': #fdfcff);
+//    $dark: ('primary': #a8c8ff);
+//
+// The names are Material's, without `md-sys-color-`; tokens/_material.scss says
+// where they come from.
+$light: ();
+$dark: ();
+
+// -----------------------------------------------------------------------------
+// Below: how the values above become custom properties. Nothing to edit.
+// -----------------------------------------------------------------------------
+
+// The tone Material gives each role it makes from the primary color: lightness
+// from 0 (black) to 100 (white).
+$-primary-tones-light: (
+  'primary': 40,
+  'on-primary': 100,
+  'primary-container': 90,
+  'on-primary-container': 10,
+  'inverse-primary': 80,
+  'surface-tint': 40,
+  'primary-fixed': 90,
+  'primary-fixed-dim': 80,
+  'on-primary-fixed': 10,
+  'on-primary-fixed-variant': 30,
+);
+
+$-primary-tones-dark: (
+  'primary': 80,
+  'on-primary': 20,
+  'primary-container': 30,
+  'on-primary-container': 90,
+  'inverse-primary': 40,
+  'surface-tint': 80,
+  'primary-fixed': 90,
+  'primary-fixed-dim': 80,
+  'on-primary-fixed': 10,
+  'on-primary-fixed-variant': 30,
+);
+
+// A color at a tone: its hue and strength kept, its lightness set, and the result
+// brought to a color a screen can show.
+@function -at-tone($color, $tone) {
+  $toned: color.change(color.to-space($color, lch), $lightness: $tone * 1%);
+
+  @return color.to-space(
+    color.to-gamut($toned, $space: rgb, $method: local-minde),
+    rgb
+  );
+}
+
+@function -roles($tones, $own) {
+  $roles: ();
+
+  @if $primary != null {
+    @each $role, $tone in $tones {
+      $roles: map.set($roles, $role, -at-tone($primary, $tone));
+    }
+  }
+
+  @return map.merge($roles, $own);
+}
+
+@mixin -emit($roles) {
+  @each $role, $value in $roles {
+    --md-sys-color-#{$role}: #{$value};
+  }
+}
+
+$-roles-light: -roles($-primary-tones-light, $light);
+$-roles-dark: -roles($-primary-tones-dark, $dark);
+
+// The id twice: this outranks the template's own main#app and
+// main#app[data-theme='dark'], wherever this file lands in the stylesheet.
+@if list.length(map.keys($-roles-light)) > 0 {
+  main#app#app {
+    @include -emit($-roles-light);
+  }
+}
+
+@if list.length(map.keys($-roles-dark)) > 0 {
+  main#app#app[data-theme='dark'] {
+    @include -emit($-roles-dark);
+  }
+}

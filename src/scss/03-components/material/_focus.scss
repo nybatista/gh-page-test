@@ -1,0 +1,37 @@
+// One focus indicator.
+//
+// Material marks keyboard focus the same way everywhere: a 3px line in the secondary
+// colour, 2px outside the element. The Shell's links, navigation and icon buttons
+// each drew their own. This rule gives them Material's.
+//
+// Left out, because each already has Material's own indicator for its kind: buttons
+// (.btn), cards that are links, the drawer's links (drawn inside the item) and text
+// fields (a thicker outline in the primary colour).
+//
+// And the stage, which the link that skips to the content gives the focus to: it is
+// the whole page, and a ring round a whole page says nothing.
+
+@use 'sass:map';
+@use '../../00-spynejs-design-system/tokens/material';
+
+$thickness: map.get(material.$focus-ring, 'thickness');
+$offset: map.get(material.$focus-ring, 'outer-offset');
+$color: map.get(map.get(material.$button, base), 'focus-indicator-color');
+
+@mixin styles {
+  main#app {
+    // The list of what is left out is inside `:where()`, which weighs nothing. An
+    // id in a bare `:not()` gives the whole rule an id's weight, and then no
+    // component's own indicator outweighs it: a tab's, a menu item's, an
+    // accordion row's, a snackbar action's and a calendar day's are drawn inside
+    // the element, and this rule put them back outside, where a tab's is cut off
+    // by its row and a menu item's by its menu.
+    :is(a, button, summary, [tabindex]):not(
+        :where(.btn, .page-card, #menu-drawer *, #stage-view)
+      ):focus-visible {
+      outline: $thickness solid $color;
+      outline-offset: $offset;
+      box-shadow: none;
+    }
+  }
+}
